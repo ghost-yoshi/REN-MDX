@@ -3,6 +3,12 @@ dist/
 .wrangler/
 .dev.vars
 
+# Cloudflare agent setup (local tooling, not part of the bot)
+.agents/
+.claude/
+agent/
+skills-lock.json
+
 sessions/
 data/
 .env

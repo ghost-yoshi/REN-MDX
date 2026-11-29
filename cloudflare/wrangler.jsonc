@@ -20,8 +20,6 @@
     "BOT_NAME": "Sentinelle",
     "OWNERS": "22600000000",
     "PREFIX": "."
-  },
-  "secrets": {
-    "required": ["LLM_API_KEY"]
   }
+  // Secrets: npx wrangler secret put LLM_API_KEY --config cloudflare/wrangler.jsonc
 }
