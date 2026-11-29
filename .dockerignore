@@ -1,0 +1,13 @@
+node_modules
+dist
+sessions
+data
+.env
+.env.*
+!.env.example
+*.log
+.git
+.gitignore
+cloudflare
+npm-debug.log*
+.DS_Store

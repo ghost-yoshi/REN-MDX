@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sentinelle-wa-bot",
+  "main": "worker.ts",
+  "compatibility_date": "2025-11-01",
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "WaBot",
+      "image": "../Dockerfile",
+      "max_instances": 1,
+      "instance_type": "basic"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "BOT", "class_name": "WaBot" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WaBot"] }],
+  "vars": {
+    "BOT_NAME": "Sentinelle",
+    "OWNERS": "22600000000",
+    "PREFIX": "."
+  },
+  "secrets": {
+    "required": ["LLM_API_KEY"]
+  }
+}
