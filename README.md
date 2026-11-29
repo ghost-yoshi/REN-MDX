@@ -16,7 +16,7 @@ des alias français pour ne rien casser.
 npm install          # dépendances (+ sharp optionnel pour stickers/effets)
 cp .env.example .env # puis renseigner OWNERS
 npm run build
-npm start            # QR code dans le terminal, ou PAIRING_NUMBER pour un code
+npm start            # code d'appairage (PAIRING_NUMBER / OWNERS) ou QR code
 ```
 
 - Node **20+** (testé sur Node 22/24).
@@ -38,7 +38,8 @@ Commandes utiles : `npm run dev` (tsx watch), `npm run typecheck`,
 | `BOT_NAME` | `Sentinelle` | Nom affiché dans le menu |
 | `PREFIX` | `.` | Préfixe initial (modifiable à chaud) |
 | `OWNERS` | — | Numéros propriétaires, séparés par des virgules |
-| `PAIRING_NUMBER` | — | Numéro du bot pour un code d'appairage |
+| `PAIRING_MODE` | `auto` | `auto` = code si un numéro est connu, sinon QR ; `code` ; `qr` |
+| `PAIRING_NUMBER` | premier `OWNERS` | Numéro qui reçoit le code (`OWNER_NUMBER` accepté aussi) |
 | `SESSION_DIR` / `DATA_DIR` | `sessions` / `data` | Persistance locale |
 | `LOG_LEVEL` | `info` | Verbosité pino |
 | `PORT` | — | Active le serveur HTTP de santé (`/health`) |
@@ -54,6 +55,25 @@ Commandes utiles : `npm run dev` (tsx watch), `npm run typecheck`,
 
 La diffusion dispose de son propre bloc `BROADCAST_*` (délais, plafond, mode
 test). Voir `.env.example` pour la liste complète.
+
+### Connexion WhatsApp : QR ou code d'appairage
+
+Même enchaînement que REN-MDX :
+
+1. `useMultiFileAuthState` lit `SESSION_DIR`. Si `creds.registered` est déjà
+   vrai, la session est réutilisée et rien d'autre n'est demandé.
+2. En mode `code`, `requestPairingCode(PAIRING_NUMBER)` part dès que le socket
+   est ouvert (REN attend 4 s puis appelle la même méthode).
+3. WhatsApp envoie une **notification** sur ce numéro. Le code à 8 caractères
+   s'affiche dans les logs, brut et groupé (`XXXX-XXXX`).
+4. Sur le téléphone : WhatsApp > Appareils connectés > Lier un appareil >
+   **Lier avec un numéro de téléphone**, puis saisir le code.
+5. `connection: open` enregistre `creds` : plus besoin de code au redémarrage.
+
+Si aucune notification n'arrive : vérifiez `PAIRING_NUMBER` (indicatif pays,
+sans `+` ni espaces), la connexion Internet du téléphone, puis ouvrez
+« Appareils connectés » manuellement. Un échec est retenté trois fois, puis le
+QR prend le relais ; `PAIRING_MODE=qr` force le QR dès le départ.
 
 ---
 
@@ -186,7 +206,8 @@ Points à connaître avant de choisir cette option :
   du conteneur (veille `sleepAfter`) perd `sessions/` et `data/`, donc il faut
   rescanner le QR. Pour un bot 24/7, un petit VPS/panneau Node reste plus sûr ;
 - la première connexion exige de lire le QR (ou le code d'appairage) dans les
-  logs : `wrangler tail` ;
+  logs : `wrangler tail`. Renseignez `PAIRING_NUMBER` dans les variables du
+  Worker pour recevoir un code au lieu du QR ;
 - le Worker ne peut pas construire l'image sans Docker sur la machine qui
   déploie.
 

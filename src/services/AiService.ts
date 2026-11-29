@@ -1,5 +1,5 @@
-import type { AiConfig } from '../config';
-import type { Logger } from '../utils/logger';
+import type { AiConfig } from '../config.ts';
+import type { Logger } from '../utils/logger.ts';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';

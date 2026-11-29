@@ -1,13 +1,13 @@
 import type { GroupParticipant } from '@whiskeysockets/baileys';
-import type { CommandContext } from '../../core/types';
-import { MessageService } from '../../services/MessageService';
+import type { CommandContext } from '../../core/types.ts';
+import { MessageService } from '../../services/MessageService.ts';
 import {
   displayJid,
   normalizeJid,
   participantName,
   participantPhoneJid,
   toUserJid,
-} from '../../utils/jid';
+} from '../../utils/jid.ts';
 
 export interface ResolvedMember {
   /** JID à utiliser pour les actions de groupe (peut être un LID). */

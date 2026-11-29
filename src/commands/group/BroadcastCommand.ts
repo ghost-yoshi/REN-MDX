@@ -1,8 +1,8 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
-import type { BroadcastNotifier } from '../../services/BroadcastService';
-import { truncate } from '../../utils/text';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
+import type { BroadcastNotifier } from '../../services/BroadcastService.ts';
+import { truncate } from '../../utils/text.ts';
 
 const INVITE_PATTERN = /chat\.whatsapp\.com\/([A-Za-z0-9_-]+)/i;
 const MAX_MESSAGE_LENGTH = 4_000;

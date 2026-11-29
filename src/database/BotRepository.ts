@@ -1,5 +1,5 @@
-import type { BotConfig } from '../config';
-import type { JsonStore } from './JsonStore';
+import type { BotConfig } from '../config.ts';
+import type { JsonStore } from './JsonStore.ts';
 
 export type BotMode = 'public' | 'private';
 

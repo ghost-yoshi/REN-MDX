@@ -1,6 +1,6 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { userNumber } from '../../utils/jid';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { userNumber } from '../../utils/jid.ts';
 
 /** Mentionne tous les membres, avec ou sans affichage de la liste. */
 export class TagAllCommand extends Command {

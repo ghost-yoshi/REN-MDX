@@ -1,9 +1,9 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
-import { isSameUser } from '../../utils/jid';
-import { truncate } from '../../utils/text';
-import { isBot, resolveMember } from '../shared/resolveMember';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
+import { isSameUser } from '../../utils/jid.ts';
+import { truncate } from '../../utils/text.ts';
+import { isBot, resolveMember } from '../shared/resolveMember.ts';
 
 export class WarnCommand extends Command {
   readonly name = 'warn';

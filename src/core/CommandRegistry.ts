@@ -1,21 +1,21 @@
 import type { WASocket } from '@whiskeysockets/baileys';
-import type { BotConfig } from '../config';
-import type { ActivityRepository } from '../database/ActivityRepository';
-import type { BotRepository } from '../database/BotRepository';
-import type { BroadcastRepository } from '../database/BroadcastRepository';
-import type { GroupRepository } from '../database/GroupRepository';
-import type { AiService } from '../services/AiService';
-import type { BroadcastService } from '../services/BroadcastService';
-import type { CooldownService } from '../services/CooldownService';
-import type { GroupService } from '../services/GroupService';
-import type { MediaService } from '../services/MediaService';
-import type { PermissionService } from '../services/PermissionService';
-import type { WarningService } from '../services/WarningService';
-import type { Logger } from '../utils/logger';
-import { formatDuration, splitArguments } from '../utils/text';
-import type { Command } from './Command';
-import { UserError } from './UserError';
-import type { CommandContext, ParsedMessage } from './types';
+import type { BotConfig } from '../config.ts';
+import type { ActivityRepository } from '../database/ActivityRepository.ts';
+import type { BotRepository } from '../database/BotRepository.ts';
+import type { BroadcastRepository } from '../database/BroadcastRepository.ts';
+import type { GroupRepository } from '../database/GroupRepository.ts';
+import type { AiService } from '../services/AiService.ts';
+import type { BroadcastService } from '../services/BroadcastService.ts';
+import type { CooldownService } from '../services/CooldownService.ts';
+import type { GroupService } from '../services/GroupService.ts';
+import type { MediaService } from '../services/MediaService.ts';
+import type { PermissionService } from '../services/PermissionService.ts';
+import type { WarningService } from '../services/WarningService.ts';
+import type { Logger } from '../utils/logger.ts';
+import { formatDuration, splitArguments } from '../utils/text.ts';
+import type { Command } from './Command.ts';
+import { UserError } from './UserError.ts';
+import type { CommandContext, ParsedMessage } from './types.ts';
 
 export interface RegistryDependencies {
   config: BotConfig;

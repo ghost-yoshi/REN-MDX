@@ -1,6 +1,6 @@
-import { config } from './config';
-import { Bot } from './core/Bot';
-import { createLogger } from './utils/logger';
+import { config } from './config.ts';
+import { Bot } from './core/Bot.ts';
+import { createLogger } from './utils/logger.ts';
 
 const logger = createLogger('main');
 const bot = new Bot(config, logger);

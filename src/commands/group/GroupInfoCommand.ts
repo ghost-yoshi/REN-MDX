@@ -1,6 +1,6 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { formatDate, truncate } from '../../utils/text';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { formatDate, truncate } from '../../utils/text.ts';
 
 export class GroupInfoCommand extends Command {
   readonly name = 'groupinfo';

@@ -1,7 +1,7 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import type { BotSettings } from '../../database/BotRepository';
-import { UserError } from '../../core/UserError';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import type { BotSettings } from '../../database/BotRepository.ts';
+import { UserError } from '../../core/UserError.ts';
 
 type BooleanKey = {
   [K in keyof BotSettings]: BotSettings[K] extends boolean ? K : never;

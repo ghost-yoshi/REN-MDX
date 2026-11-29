@@ -1,7 +1,7 @@
-import type { BotConfig } from '../config';
-import type { BotRepository } from '../database/BotRepository';
-import { userNumber } from '../utils/jid';
-import type { GroupService } from './GroupService';
+import type { BotConfig } from '../config.ts';
+import type { BotRepository } from '../database/BotRepository.ts';
+import { userNumber } from '../utils/jid.ts';
+import type { GroupService } from './GroupService.ts';
 
 /** Centralise les règles de permission du bot. */
 export class PermissionService {

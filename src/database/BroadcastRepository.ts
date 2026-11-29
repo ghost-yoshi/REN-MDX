@@ -1,4 +1,4 @@
-import type { JsonStore } from './JsonStore';
+import type { JsonStore } from './JsonStore.ts';
 
 export interface BroadcastRecipient {
   jid: string;

@@ -1,17 +1,17 @@
 import type { WAMessage, WASocket } from '@whiskeysockets/baileys';
-import type { CommandRegistry } from '../core/CommandRegistry';
-import type { ParsedMessage } from '../core/types';
-import type { ActivityRepository } from '../database/ActivityRepository';
-import type { BotRepository } from '../database/BotRepository';
-import type { GroupRepository, GroupSettings } from '../database/GroupRepository';
-import type { GroupService } from '../services/GroupService';
-import { MessageService } from '../services/MessageService';
-import type { PermissionService } from '../services/PermissionService';
-import type { SpamGuard } from '../services/SpamGuard';
-import type { WarningService } from '../services/WarningService';
-import { isGroupJid, userNumber } from '../utils/jid';
-import type { Logger } from '../utils/logger';
-import { truncate } from '../utils/text';
+import type { CommandRegistry } from '../core/CommandRegistry.ts';
+import type { ParsedMessage } from '../core/types.ts';
+import type { ActivityRepository } from '../database/ActivityRepository.ts';
+import type { BotRepository } from '../database/BotRepository.ts';
+import type { GroupRepository, GroupSettings } from '../database/GroupRepository.ts';
+import type { GroupService } from '../services/GroupService.ts';
+import { MessageService } from '../services/MessageService.ts';
+import type { PermissionService } from '../services/PermissionService.ts';
+import type { SpamGuard } from '../services/SpamGuard.ts';
+import type { WarningService } from '../services/WarningService.ts';
+import { isGroupJid, userNumber } from '../utils/jid.ts';
+import type { Logger } from '../utils/logger.ts';
+import { truncate } from '../utils/text.ts';
 
 const LINK_PATTERN =
   /(https?:\/\/|www\.|chat\.whatsapp\.com\/|wa\.me\/|t\.me\/|discord\.gg\/)/i;

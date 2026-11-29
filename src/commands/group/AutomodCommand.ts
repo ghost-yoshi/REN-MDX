@@ -1,6 +1,6 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import type { GroupSettings } from '../../database/GroupRepository';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import type { GroupSettings } from '../../database/GroupRepository.ts';
 
 type BooleanToggle = {
   [K in keyof GroupSettings]: GroupSettings[K] extends boolean ? K : never;

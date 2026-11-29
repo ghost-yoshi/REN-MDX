@@ -1,44 +1,44 @@
-import type { CommandRegistry } from '../core/CommandRegistry';
-import { AiCommand } from './general/AiCommand';
-import { GetppCommand } from './general/GetppCommand';
-import { IdCommand } from './general/IdCommand';
-import { MenuCommand } from './general/MenuCommand';
-import { PingCommand } from './general/PingCommand';
-import { SswebCommand } from './general/SswebCommand';
-import { StickerCommand } from './general/StickerCommand';
-import { TextmakerCommand } from './general/TextmakerCommand';
-import { TiktokCommand } from './general/TiktokCommand';
-import { TourlCommand } from './general/TourlCommand';
-import { ViewOnceCommand } from './general/ViewOnceCommand';
-import { AddCommand } from './group/AddCommand';
-import { AntilinkCommand } from './group/AntilinkCommand';
-import { AutoReactCommand } from './group/AutoReactCommand';
-import { BadwordFilterCommand, SetBadwordCommand } from './group/BadwordCommand';
-import { BroadcastCommand } from './group/BroadcastCommand';
-import { createAutomodCommands } from './group/AutomodCommand';
-import { DemoteCommand } from './group/DemoteCommand';
-import { ExportMembersCommand } from './group/ExportMembersCommand';
-import { GroupInfoCommand } from './group/GroupInfoCommand';
+import type { CommandRegistry } from '../core/CommandRegistry.ts';
+import { AiCommand } from './general/AiCommand.ts';
+import { GetppCommand } from './general/GetppCommand.ts';
+import { IdCommand } from './general/IdCommand.ts';
+import { MenuCommand } from './general/MenuCommand.ts';
+import { PingCommand } from './general/PingCommand.ts';
+import { SswebCommand } from './general/SswebCommand.ts';
+import { StickerCommand } from './general/StickerCommand.ts';
+import { TextmakerCommand } from './general/TextmakerCommand.ts';
+import { TiktokCommand } from './general/TiktokCommand.ts';
+import { TourlCommand } from './general/TourlCommand.ts';
+import { ViewOnceCommand } from './general/ViewOnceCommand.ts';
+import { AddCommand } from './group/AddCommand.ts';
+import { AntilinkCommand } from './group/AntilinkCommand.ts';
+import { AutoReactCommand } from './group/AutoReactCommand.ts';
+import { BadwordFilterCommand, SetBadwordCommand } from './group/BadwordCommand.ts';
+import { BroadcastCommand } from './group/BroadcastCommand.ts';
+import { createAutomodCommands } from './group/AutomodCommand.ts';
+import { DemoteCommand } from './group/DemoteCommand.ts';
+import { ExportMembersCommand } from './group/ExportMembersCommand.ts';
+import { GroupInfoCommand } from './group/GroupInfoCommand.ts';
 import {
   GroupDescCommand,
   GroupLinkCommand,
   GroupNameCommand,
   GroupRevokeCommand,
-} from './group/GroupProfileCommands';
-import { GroupSettingsCommand } from './group/GroupSettingsCommand';
-import { InactiveCommand } from './group/InactiveCommand';
-import { KickCommand } from './group/KickCommand';
-import { PromoteCommand } from './group/PromoteCommand';
-import { HidetagCommand, TagAllCommand } from './group/TagAllCommand';
-import { UnwarnCommand } from './group/UnwarnCommand';
-import { WarnCommand } from './group/WarnCommand';
-import { WarnsCommand } from './group/WarnsCommand';
-import { WelcomeCommand } from './group/WelcomeCommand';
-import { ToggleAutomationCommand, AutoStatusReactCommand } from './owner/AutomationCommand';
-import { ModeCommand } from './owner/ModeCommand';
-import { PrefixCommand } from './owner/PrefixCommand';
-import { SetnameCommand } from './owner/SetnameCommand';
-import { DelSudoCommand, ListSudoCommand, SetSudoCommand } from './owner/SudoCommand';
+} from './group/GroupProfileCommands.ts';
+import { GroupSettingsCommand } from './group/GroupSettingsCommand.ts';
+import { InactiveCommand } from './group/InactiveCommand.ts';
+import { KickCommand } from './group/KickCommand.ts';
+import { PromoteCommand } from './group/PromoteCommand.ts';
+import { HidetagCommand, TagAllCommand } from './group/TagAllCommand.ts';
+import { UnwarnCommand } from './group/UnwarnCommand.ts';
+import { WarnCommand } from './group/WarnCommand.ts';
+import { WarnsCommand } from './group/WarnsCommand.ts';
+import { WelcomeCommand } from './group/WelcomeCommand.ts';
+import { ToggleAutomationCommand, AutoStatusReactCommand } from './owner/AutomationCommand.ts';
+import { ModeCommand } from './owner/ModeCommand.ts';
+import { PrefixCommand } from './owner/PrefixCommand.ts';
+import { SetnameCommand } from './owner/SetnameCommand.ts';
+import { DelSudoCommand, ListSudoCommand, SetSudoCommand } from './owner/SudoCommand.ts';
 
 /** Point d'enregistrement unique des commandes. */
 export function registerCommands(registry: CommandRegistry): void {

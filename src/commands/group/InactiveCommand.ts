@@ -1,13 +1,13 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
 import {
   displayJid,
   participantName,
   participantPhoneJid,
   userNumber,
-} from '../../utils/jid';
-import { formatDate } from '../../utils/text';
+} from '../../utils/jid.ts';
+import { formatDate } from '../../utils/text.ts';
 
 const MAX_LISTED = 40;
 

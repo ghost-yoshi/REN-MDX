@@ -1,8 +1,8 @@
 import { downloadMediaMessage, type WAMessage } from '@whiskeysockets/baileys';
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
-import { MessageService } from '../../services/MessageService';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
+import { MessageService } from '../../services/MessageService.ts';
 
 export class StickerCommand extends Command {
   readonly name = 'sticker';

@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import type { Logger } from '../utils/logger';
+import type { Logger } from '../utils/logger.ts';
 
 /**
  * Petit stockage JSON persistant, atomique et sérialisé.

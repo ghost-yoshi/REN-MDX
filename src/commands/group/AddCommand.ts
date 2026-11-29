@@ -1,7 +1,7 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
-import { displayJid, toUserJid } from '../../utils/jid';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
+import { displayJid, toUserJid } from '../../utils/jid.ts';
 
 const MAX_PER_CALL = 5;
 

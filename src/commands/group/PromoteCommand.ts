@@ -1,8 +1,8 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
-import { isSameUser } from '../../utils/jid';
-import { isBot, resolveMember } from '../shared/resolveMember';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
+import { isSameUser } from '../../utils/jid.ts';
+import { isBot, resolveMember } from '../shared/resolveMember.ts';
 
 export class PromoteCommand extends Command {
   readonly name = 'promote';

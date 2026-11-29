@@ -1,4 +1,4 @@
-import type { JsonStore } from './JsonStore';
+import type { JsonStore } from './JsonStore.ts';
 
 interface ActivityDatabase {
   /** groupJid -> userJid -> dernier message (ms). */

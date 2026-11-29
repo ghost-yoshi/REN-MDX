@@ -1,5 +1,5 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
 
 const START = Date.now();
 

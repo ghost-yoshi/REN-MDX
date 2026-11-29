@@ -5,8 +5,8 @@ import {
   participantName,
   participantPhoneJid,
   userNumber,
-} from '../utils/jid';
-import type { Logger } from '../utils/logger';
+} from '../utils/jid.ts';
+import type { Logger } from '../utils/logger.ts';
 
 export interface GroupTarget {
   jid: string;

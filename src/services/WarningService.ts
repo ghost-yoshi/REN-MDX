@@ -1,8 +1,8 @@
 import type { WASocket } from '@whiskeysockets/baileys';
-import type { BotConfig } from '../config';
-import type { GroupRepository, WarningRecord } from '../database/GroupRepository';
-import type { Logger } from '../utils/logger';
-import type { GroupService } from './GroupService';
+import type { BotConfig } from '../config.ts';
+import type { GroupRepository, WarningRecord } from '../database/GroupRepository.ts';
+import type { Logger } from '../utils/logger.ts';
+import type { GroupService } from './GroupService.ts';
 
 export interface WarningResult {
   record: WarningRecord;

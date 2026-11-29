@@ -75,6 +75,9 @@ export interface ExternalApiConfig {
   enabled: boolean;
 }
 
+/** Comment la session est liée : QR code, code d'appairage, ou automatique. */
+export type PairingMode = 'auto' | 'qr' | 'code';
+
 export interface BotConfig {
   botName: string;
   prefix: string;
@@ -82,7 +85,10 @@ export interface BotConfig {
   sessionDir: string;
   dataDir: string;
   logLevel: string;
+  /** Numéro qui reçoit le code d'appairage (PAIRING_NUMBER, sinon OWNER_NUMBER, sinon premier OWNERS). */
   pairingNumber: string | null;
+  /** `auto` : code si un numéro est disponible, sinon QR. */
+  pairingMode: PairingMode;
   commandCooldownMs: number;
   warnings: {
     limit: number;
@@ -99,14 +105,24 @@ export interface BotConfig {
   antispamMaxMessages: number;
 }
 
+const owners = asList(process.env.OWNERS);
+const rawPairingMode = (process.env.PAIRING_MODE ?? 'auto').trim().toLowerCase();
+const pairingMode: PairingMode =
+  rawPairingMode === 'qr' || rawPairingMode === 'code' ? rawPairingMode : 'auto';
+
 export const config: BotConfig = {
   botName: process.env.BOT_NAME?.trim() || 'Sentinelle',
   prefix: process.env.PREFIX?.trim() || '.',
-  owners: asList(process.env.OWNERS),
+  owners,
   sessionDir: path.resolve(process.env.SESSION_DIR?.trim() || 'sessions'),
   dataDir: path.resolve(process.env.DATA_DIR?.trim() || 'data'),
   logLevel: process.env.LOG_LEVEL?.trim() || 'info',
-  pairingNumber: asDigits(process.env.PAIRING_NUMBER),
+  pairingNumber:
+    asDigits(process.env.PAIRING_NUMBER) ??
+    asDigits(process.env.OWNER_NUMBER) ??
+    owners[0] ??
+    null,
+  pairingMode,
   commandCooldownMs: asInt(process.env.COMMAND_COOLDOWN_MS, 2_500),
   warnings: {
     limit: asInt(process.env.WARN_LIMIT, 3),

@@ -1,16 +1,16 @@
 import type { GroupParticipant, ParticipantAction, WASocket } from '@whiskeysockets/baileys';
-import type { GroupRepository } from '../database/GroupRepository';
-import type { GroupService } from '../services/GroupService';
-import type { PermissionService } from '../services/PermissionService';
+import type { GroupRepository } from '../database/GroupRepository.ts';
+import type { GroupService } from '../services/GroupService.ts';
+import type { PermissionService } from '../services/PermissionService.ts';
 import {
   displayJid,
   isSameUser,
   normalizeJid,
   participantName,
   participantPhoneJid,
-} from '../utils/jid';
-import type { Logger } from '../utils/logger';
-import { renderPresence } from '../utils/presence';
+} from '../utils/jid.ts';
+import type { Logger } from '../utils/logger.ts';
+import { renderPresence } from '../utils/presence.ts';
 
 interface GroupParticipantUpdate {
   id: string;

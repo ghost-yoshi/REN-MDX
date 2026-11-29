@@ -1,7 +1,7 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
-import { truncate } from '../../utils/text';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
+import { truncate } from '../../utils/text.ts';
 
 interface TikwmResponse {
   code?: number;

@@ -1,12 +1,12 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
 import {
   participantName,
   participantPhoneJid,
   userNumber,
-} from '../../utils/jid';
-import { csvCell, slugify } from '../../utils/text';
+} from '../../utils/jid.ts';
+import { csvCell, slugify } from '../../utils/text.ts';
 
 export class ExportMembersCommand extends Command {
   readonly name = 'export';

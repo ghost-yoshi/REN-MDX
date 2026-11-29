@@ -5,8 +5,8 @@ import {
   type WAMessageKey,
   type proto,
 } from '@whiskeysockets/baileys';
-import { normalizeJid } from '../utils/jid';
-import type { MediaKind } from './MediaService';
+import { normalizeJid } from '../utils/jid.ts';
+import type { MediaKind } from './MediaService.ts';
 
 const VIEW_ONCE_TYPES = new Set([
   'viewOnceMessage',

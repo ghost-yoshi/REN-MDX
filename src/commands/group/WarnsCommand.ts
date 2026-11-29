@@ -1,8 +1,8 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { formatDate } from '../../utils/text';
-import { isSameUser } from '../../utils/jid';
-import { resolveMember } from '../shared/resolveMember';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { formatDate } from '../../utils/text.ts';
+import { isSameUser } from '../../utils/jid.ts';
+import { resolveMember } from '../shared/resolveMember.ts';
 
 export class WarnsCommand extends Command {
   readonly name = 'warns';

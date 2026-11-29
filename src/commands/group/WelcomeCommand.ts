@@ -1,9 +1,9 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
-import { displayJid } from '../../utils/jid';
-import { renderPresence } from '../../utils/presence';
-import { truncate } from '../../utils/text';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
+import { displayJid } from '../../utils/jid.ts';
+import { renderPresence } from '../../utils/presence.ts';
+import { truncate } from '../../utils/text.ts';
 
 export class WelcomeCommand extends Command {
   readonly name = 'welcome';

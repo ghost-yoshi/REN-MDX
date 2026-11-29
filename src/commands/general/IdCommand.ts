@@ -1,6 +1,6 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { displayJid, isGroupJid } from '../../utils/jid';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { displayJid, isGroupJid } from '../../utils/jid.ts';
 
 export class IdCommand extends Command {
   readonly name = 'id';

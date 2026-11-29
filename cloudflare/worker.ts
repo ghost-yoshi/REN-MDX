@@ -12,6 +12,7 @@ interface Env {
   OWNERS: string;
   PREFIX?: string;
   PAIRING_NUMBER?: string;
+  PAIRING_MODE?: string;
 }
 
 export class WaBot extends Container<Env> {
@@ -27,6 +28,7 @@ export class WaBot extends Container<Env> {
       OWNERS: env.OWNERS,
       PREFIX: env.PREFIX ?? '.',
       PAIRING_NUMBER: env.PAIRING_NUMBER ?? '',
+      PAIRING_MODE: env.PAIRING_MODE ?? 'auto',
       PORT: '3000',
       DATA_DIR: '/data',
       SESSION_DIR: '/data/sessions',

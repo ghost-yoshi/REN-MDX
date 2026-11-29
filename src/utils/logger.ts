@@ -1,5 +1,5 @@
 import pino, { type Logger as PinoLogger } from 'pino';
-import { config } from '../config';
+import { config } from '../config.ts';
 
 export type Logger = PinoLogger;
 

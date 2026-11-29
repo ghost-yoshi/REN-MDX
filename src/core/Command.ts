@@ -1,4 +1,4 @@
-import type { CommandContext } from './types';
+import type { CommandContext } from './types.ts';
 
 export type CommandCategory = 'general' | 'group' | 'owner' | 'tools' | 'ai';
 export type CommandScope = 'any' | 'group' | 'private';

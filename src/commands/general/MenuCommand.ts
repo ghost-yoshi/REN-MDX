@@ -1,5 +1,5 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
 
 const CATEGORY_TITLES: Record<string, string> = {
   general: '📁 General',

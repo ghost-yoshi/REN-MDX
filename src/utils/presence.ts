@@ -1,4 +1,4 @@
-import { userNumber } from './jid';
+import { userNumber } from './jid.ts';
 
 export interface PresenceVariables {
   userJid: string;

@@ -9,28 +9,28 @@ import makeWASocket, {
 } from '@whiskeysockets/baileys';
 import path from 'node:path';
 import qrcode from 'qrcode-terminal';
-import type { BotConfig } from '../config';
-import { ActivityRepository } from '../database/ActivityRepository';
-import { BotRepository } from '../database/BotRepository';
-import type { BroadcastDraft } from '../database/BroadcastRepository';
-import { BroadcastRepository } from '../database/BroadcastRepository';
-import { GroupRepository } from '../database/GroupRepository';
-import { JsonStore } from '../database/JsonStore';
-import { GroupListener } from '../listeners/GroupListener';
-import { MessageListener } from '../listeners/MessageListener';
-import { AiService } from '../services/AiService';
-import { BroadcastService } from '../services/BroadcastService';
-import { CooldownService } from '../services/CooldownService';
-import { GroupService } from '../services/GroupService';
-import { HealthServer } from '../services/HealthServer';
-import { MediaService } from '../services/MediaService';
-import { PermissionService } from '../services/PermissionService';
-import { SpamGuard } from '../services/SpamGuard';
-import { WarningService } from '../services/WarningService';
-import { sleep } from '../utils/delay';
-import { createLogger, type Logger } from '../utils/logger';
-import { registerCommands } from '../commands';
-import { CommandRegistry } from './CommandRegistry';
+import type { BotConfig } from '../config.ts';
+import { ActivityRepository } from '../database/ActivityRepository.ts';
+import { BotRepository } from '../database/BotRepository.ts';
+import type { BroadcastDraft } from '../database/BroadcastRepository.ts';
+import { BroadcastRepository } from '../database/BroadcastRepository.ts';
+import { GroupRepository } from '../database/GroupRepository.ts';
+import { JsonStore } from '../database/JsonStore.ts';
+import { GroupListener } from '../listeners/GroupListener.ts';
+import { MessageListener } from '../listeners/MessageListener.ts';
+import { AiService } from '../services/AiService.ts';
+import { BroadcastService } from '../services/BroadcastService.ts';
+import { CooldownService } from '../services/CooldownService.ts';
+import { GroupService } from '../services/GroupService.ts';
+import { HealthServer } from '../services/HealthServer.ts';
+import { MediaService } from '../services/MediaService.ts';
+import { PermissionService } from '../services/PermissionService.ts';
+import { SpamGuard } from '../services/SpamGuard.ts';
+import { WarningService } from '../services/WarningService.ts';
+import { sleep } from '../utils/delay.ts';
+import { createLogger, type Logger } from '../utils/logger.ts';
+import { registerCommands } from '../commands/index.ts';
+import { CommandRegistry } from './CommandRegistry.ts';
 
 /** Assemble l'application : dépôts, services, commandes, écouteurs et connexion. */
 export class Bot {
@@ -58,6 +58,8 @@ export class Bot {
   private connected = false;
   private reconnectAttempts = 0;
   private pairingRequested = false;
+  private pairingFailed = false;
+  private qrShown = false;
   private reconnectTimer?: NodeJS.Timeout;
 
   constructor(
@@ -66,7 +68,7 @@ export class Bot {
   ) {
     this.groups = new GroupService(() => this.requireSocket(), logger.child({ scope: 'groups' }));
 
-    const botStore = new JsonStore<{ settings: import('../database/BotRepository').BotSettings }>(
+    const botStore = new JsonStore<{ settings: import('../database/BotRepository.ts').BotSettings }>(
       path.join(config.dataDir, 'bot.json'),
       () => ({
         settings: {
@@ -86,7 +88,7 @@ export class Bot {
     this.permissions = new PermissionService(config, this.groups, this.botRepo);
 
     const groupStore = new JsonStore<{
-      groups: Record<string, import('../database/GroupRepository').GroupSettings>;
+      groups: Record<string, import('../database/GroupRepository.ts').GroupSettings>;
     }>(path.join(config.dataDir, 'groups.json'), () => ({ groups: {} }), logger);
     this.groupRepo = new GroupRepository(groupStore, config.antilinkDefault);
 
@@ -185,6 +187,16 @@ export class Bot {
         'No owner configured (OWNERS). Owner commands and cross-group broadcasts stay locked.',
       );
     }
+    if (this.config.pairingMode === 'code' && !this.config.pairingNumber) {
+      this.logger.error(
+        'PAIRING_MODE=code needs PAIRING_NUMBER (or OWNER_NUMBER / first OWNERS entry): falling back to QR.',
+      );
+    } else if (this.usesPairingCode) {
+      this.logger.info(
+        { number: this.config.pairingNumber, mode: this.config.pairingMode },
+        'A pairing code will be requested when the socket opens',
+      );
+    }
     if (!this.media.available) {
       this.logger.warn(
         'Optional dependency "sharp" is missing: sticker and text-effect commands are disabled.',
@@ -217,6 +229,9 @@ export class Bot {
 
   private async connect(): Promise<void> {
     const { state, saveCreds } = await useMultiFileAuthState(this.config.sessionDir);
+    this.pairingRequested = false;
+    this.pairingFailed = false;
+    this.qrShown = false;
     const { version, isLatest } = await fetchLatestBaileysVersion();
     this.logger.info({ version, isLatest }, 'WhatsApp Web version');
 
@@ -245,6 +260,16 @@ export class Bot {
     });
     this.messageListener.register(socket);
     this.groupListener.register(socket);
+
+    // REN-MDX demande le code dès la création du socket : on garde ce
+    // déclencheur, `requestPairingCode` attendant que le socket soit ouvert.
+    if (this.usesPairingCode && !state.creds.registered) {
+      this.logger.info(
+        { number: this.config.pairingNumber, mode: this.config.pairingMode },
+        'Pairing code mode: a notification is expected on the phone',
+      );
+      void this.requestPairingCode(socket);
+    }
   }
 
   private async handleConnectionUpdate(
@@ -260,12 +285,19 @@ export class Bot {
     if (connection === 'open') {
       this.reconnectAttempts = 0;
       this.pairingRequested = false;
+      this.pairingFailed = false;
+      this.qrShown = false;
       this.connected = true;
       this.logger.info({ user: socket.user?.id, name: socket.user?.name }, 'WhatsApp connected');
       return;
     }
 
-    if (connection === 'close') this.connected = false;
+    if (connection === 'close') {
+      this.connected = false;
+      this.pairingRequested = false;
+      this.pairingFailed = false;
+      this.qrShown = false;
+    }
     if (connection !== 'close') return;
     if (this.stopping) return;
 
@@ -297,32 +329,72 @@ export class Bot {
     }, delay);
   }
 
+  /** Vrai quand la connexion doit passer par un code d'appairage. */
+  private get usesPairingCode(): boolean {
+    return this.config.pairingMode !== 'qr' && Boolean(this.config.pairingNumber);
+  }
+
   /**
-   * Affiche le QR code, ou le code d'appairage si PAIRING_NUMBER est défini.
-   * Sur un hébergeur sans terminal interactif, le QR est aussi écrit dans les
-   * journaux (LOG_LEVEL=info) pour être scanné depuis le panneau.
+   * Affiche le QR code, ou déclenche l'envoi du code d'appairage.
+   * Une fois la session enregistrée, plus rien n'est demandé.
    */
   private async presentCredentials(socket: WASocket, qr: string): Promise<void> {
-    if (!this.config.pairingNumber || socket.authState.creds.registered) {
-      this.logger.info('Scan the QR code with WhatsApp > Linked devices.');
-      qrcode.generate(qr, { small: true });
-      this.logger.info({ qr }, 'QR code (raw string, for panels without TTY)');
+    if (socket.authState.creds.registered) return;
+
+    if (this.usesPairingCode && !this.pairingFailed) {
+      await this.requestPairingCode(socket);
       return;
     }
 
-    if (this.pairingRequested) return;
+    if (this.qrShown) return;
+    this.qrShown = true;
+    this.logger.info('Scan the QR code with WhatsApp > Linked devices.');
+    qrcode.generate(qr, { small: true });
+    this.logger.info({ qr }, 'QR code (raw string, for panels without TTY)');
+  }
+
+  /**
+   * Demande un code d'appairage à WhatsApp (numéro au format international,
+   * sans `+`). Le téléphone reçoit une notification ; à défaut, le code se
+   * saisit via WhatsApp > Linked devices > Link with phone number.
+   */
+  private async requestPairingCode(socket: WASocket): Promise<void> {
+    const number = this.config.pairingNumber;
+    if (!number || this.pairingRequested) return;
+    if (socket.authState.creds.registered) return;
     this.pairingRequested = true;
-    try {
-      await sleep(2_000);
-      const code = await socket.requestPairingCode(this.config.pairingNumber);
-      this.logger.info('Pairing code generated.');
-      console.log(
-        `\n📲 Pairing code for +${this.config.pairingNumber}: ${code}\n` +
-          'WhatsApp > Linked devices > Link with phone number.\n',
-      );
-    } catch (error) {
-      this.pairingRequested = false;
-      this.logger.error({ error }, 'Pairing code request failed');
+
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        await this.waitForOpenSocket(socket, 15_000);
+        this.logger.info({ number, attempt }, 'Requesting a pairing code from WhatsApp');
+        const code = await socket.requestPairingCode(number);
+        const grouped = code.match(/.{1,4}/g)?.join('-') ?? code;
+        this.logger.info('Pairing code generated');
+        console.log(
+          `\n📲 Pairing code for +${number}: ${grouped} (raw: ${code})\n` +
+            '   Phone: WhatsApp > Linked devices > Link with phone number > type the code.\n' +
+            '   No notification? Open Linked devices manually; the code expires quickly.\n',
+        );
+        return;
+      } catch (error) {
+        this.logger.error({ error, attempt }, 'Pairing code request failed');
+        if (attempt < 3) await sleep(4_000);
+      }
+    }
+
+    this.pairingRequested = false;
+    this.pairingFailed = true;
+    this.logger.warn('No pairing code available: the QR code will be printed instead.');
+  }
+
+  /** `requestPairingCode` échoue si le socket n'est pas encore ouvert. */
+  private async waitForOpenSocket(socket: WASocket, timeoutMs: number): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    while (!socket.ws.isOpen) {
+      if (this.stopping) throw new Error('Bot is stopping');
+      if (Date.now() > deadline) throw new Error('Socket did not open in time');
+      await sleep(250);
     }
   }
 

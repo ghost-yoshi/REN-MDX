@@ -1,18 +1,18 @@
 import { randomBytes } from 'node:crypto';
 import type { WASocket } from '@whiskeysockets/baileys';
-import type { BotConfig } from '../config';
-import { UserError } from '../core/UserError';
+import type { BotConfig } from '../config.ts';
+import { UserError } from '../core/UserError.ts';
 import type {
   BroadcastDraft,
   BroadcastRecipient,
   BroadcastRepository,
   BroadcastStats,
-} from '../database/BroadcastRepository';
-import { randomBetween, sleep } from '../utils/delay';
-import { displayJid, isSameUser, userNumber } from '../utils/jid';
-import type { Logger } from '../utils/logger';
-import { formatDuration, truncate } from '../utils/text';
-import type { GroupService } from './GroupService';
+} from '../database/BroadcastRepository.ts';
+import { randomBetween, sleep } from '../utils/delay.ts';
+import { displayJid, isSameUser, userNumber } from '../utils/jid.ts';
+import type { Logger } from '../utils/logger.ts';
+import { formatDuration, truncate } from '../utils/text.ts';
+import type { GroupService } from './GroupService.ts';
 
 export type BroadcastNotifier = (text: string) => Promise<unknown>;
 

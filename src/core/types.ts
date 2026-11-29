@@ -1,17 +1,17 @@
 import type { GroupMetadata, WAMessage, WAMessageKey, WASocket } from '@whiskeysockets/baileys';
-import type { BotConfig } from '../config';
-import type { ActivityRepository } from '../database/ActivityRepository';
-import type { BotRepository } from '../database/BotRepository';
-import type { BroadcastRepository } from '../database/BroadcastRepository';
-import type { GroupRepository } from '../database/GroupRepository';
-import type { AiService } from '../services/AiService';
-import type { BroadcastService } from '../services/BroadcastService';
-import type { CooldownService } from '../services/CooldownService';
-import type { GroupService } from '../services/GroupService';
-import type { MediaKind, MediaService } from '../services/MediaService';
-import type { PermissionService } from '../services/PermissionService';
-import type { WarningService } from '../services/WarningService';
-import type { Logger } from '../utils/logger';
+import type { BotConfig } from '../config.ts';
+import type { ActivityRepository } from '../database/ActivityRepository.ts';
+import type { BotRepository } from '../database/BotRepository.ts';
+import type { BroadcastRepository } from '../database/BroadcastRepository.ts';
+import type { GroupRepository } from '../database/GroupRepository.ts';
+import type { AiService } from '../services/AiService.ts';
+import type { BroadcastService } from '../services/BroadcastService.ts';
+import type { CooldownService } from '../services/CooldownService.ts';
+import type { GroupService } from '../services/GroupService.ts';
+import type { MediaKind, MediaService } from '../services/MediaService.ts';
+import type { PermissionService } from '../services/PermissionService.ts';
+import type { WarningService } from '../services/WarningService.ts';
+import type { Logger } from '../utils/logger.ts';
 
 /** Message entrant déjà décodé et normalisé. */
 export interface ParsedMessage {
@@ -39,7 +39,7 @@ export interface CommandContext extends ParsedMessage {
   commandName: string;
   args: string[];
   rawArgs: string;
-  registry: import('./CommandRegistry').CommandRegistry;
+  registry: import('./CommandRegistry.ts').CommandRegistry;
   groups: GroupService;
   permissions: PermissionService;
   warnings: WarningService;

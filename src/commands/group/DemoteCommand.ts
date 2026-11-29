@@ -1,7 +1,7 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { UserError } from '../../core/UserError';
-import { isBot, resolveMember } from '../shared/resolveMember';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { UserError } from '../../core/UserError.ts';
+import { isBot, resolveMember } from '../shared/resolveMember.ts';
 
 export class DemoteCommand extends Command {
   readonly name = 'demote';

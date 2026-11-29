@@ -1,5 +1,5 @@
 import { createServer, type Server } from 'node:http';
-import type { Logger } from '../utils/logger';
+import type { Logger } from '../utils/logger.ts';
 
 export interface HealthState {
   connected: boolean;

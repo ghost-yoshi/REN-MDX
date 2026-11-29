@@ -1,7 +1,7 @@
-import { Command } from '../../core/Command';
-import type { CommandContext } from '../../core/types';
-import { displayJid } from '../../utils/jid';
-import { resolveMember } from '../shared/resolveMember';
+import { Command } from '../../core/Command.ts';
+import type { CommandContext } from '../../core/types.ts';
+import { displayJid } from '../../utils/jid.ts';
+import { resolveMember } from '../shared/resolveMember.ts';
 
 export class GetppCommand extends Command {
   readonly name = 'getpp';
