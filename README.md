@@ -62,8 +62,9 @@ Même enchaînement que REN-MDX :
 
 1. `useMultiFileAuthState` lit `SESSION_DIR`. Si `creds.registered` est déjà
    vrai, la session est réutilisée et rien d'autre n'est demandé.
-2. En mode `code`, `requestPairingCode(PAIRING_NUMBER)` part dès que le socket
-   est ouvert (REN attend 4 s puis appelle la même méthode).
+2. En mode `code`, une **seule** demande part 4 s après la création du socket
+   (`setTimeout`, comme `nexus/client.js` de REN). Baileys renseigne alors
+   `creds.me` : redemander un code sur le même socket invaliderait le premier.
 3. WhatsApp envoie une **notification** sur ce numéro. Le code à 8 caractères
    s'affiche dans les logs, brut et groupé (`XXXX-XXXX`).
 4. Sur le téléphone : WhatsApp > Appareils connectés > Lier un appareil >
@@ -72,8 +73,11 @@ Même enchaînement que REN-MDX :
 
 Si aucune notification n'arrive : vérifiez `PAIRING_NUMBER` (indicatif pays,
 sans `+` ni espaces), la connexion Internet du téléphone, puis ouvrez
-« Appareils connectés » manuellement. Un échec est retenté trois fois, puis le
-QR prend le relais ; `PAIRING_MODE=qr` force le QR dès le départ.
+« Appareils connectés » manuellement. Si la connexion est coupée avant la
+saisie (`401` / `428`), la session ne contient qu'un demi-appairage que
+WhatsApp refuse : elle est supprimée et un code neuf est demandé (deux fois au
+maximum), puis le QR prend le relais ; `PAIRING_MODE=qr` force le QR dès le
+départ.
 
 ---
 

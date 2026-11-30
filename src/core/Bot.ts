@@ -7,6 +7,7 @@ import makeWASocket, {
   type ConnectionState,
   type WASocket,
 } from '@whiskeysockets/baileys';
+import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import qrcode from 'qrcode-terminal';
 import type { BotConfig } from '../config.ts';
@@ -27,7 +28,6 @@ import { MediaService } from '../services/MediaService.ts';
 import { PermissionService } from '../services/PermissionService.ts';
 import { SpamGuard } from '../services/SpamGuard.ts';
 import { WarningService } from '../services/WarningService.ts';
-import { sleep } from '../utils/delay.ts';
 import { createLogger, type Logger } from '../utils/logger.ts';
 import { registerCommands } from '../commands/index.ts';
 import { CommandRegistry } from './CommandRegistry.ts';
@@ -59,7 +59,10 @@ export class Bot {
   private reconnectAttempts = 0;
   private pairingRequested = false;
   private pairingFailed = false;
+  private pairingDisabled = false;
+  private pairingResets = 0;
   private qrShown = false;
+  private pairingTimer?: NodeJS.Timeout;
   private reconnectTimer?: NodeJS.Timeout;
 
   constructor(
@@ -217,6 +220,7 @@ export class Bot {
   async stop(): Promise<void> {
     this.stopping = true;
     this.running = false;
+    this.clearPairingTimer();
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     try {
       this.socket?.end(undefined);
@@ -261,14 +265,16 @@ export class Bot {
     this.messageListener.register(socket);
     this.groupListener.register(socket);
 
-    // REN-MDX demande le code dès la création du socket : on garde ce
-    // déclencheur, `requestPairingCode` attendant que le socket soit ouvert.
+    // Même enchaînement que REN-MDX : une seule demande, 4 s après la
+    // création du socket, le temps que la connexion soit établie.
     if (this.usesPairingCode && !state.creds.registered) {
       this.logger.info(
         { number: this.config.pairingNumber, mode: this.config.pairingMode },
-        'Pairing code mode: a notification is expected on the phone',
+        'Pairing code mode: request in 4s, a notification is expected on the phone',
       );
-      void this.requestPairingCode(socket);
+      this.pairingTimer = setTimeout(() => {
+        void this.requestPairingCode(socket);
+      }, 4_000);
     }
   }
 
@@ -286,22 +292,60 @@ export class Bot {
       this.reconnectAttempts = 0;
       this.pairingRequested = false;
       this.pairingFailed = false;
+      this.pairingResets = 0;
       this.qrShown = false;
+      this.clearPairingTimer();
       this.connected = true;
       this.logger.info({ user: socket.user?.id, name: socket.user?.name }, 'WhatsApp connected');
       return;
     }
 
-    if (connection === 'close') {
-      this.connected = false;
-      this.pairingRequested = false;
-      this.pairingFailed = false;
-      this.qrShown = false;
-    }
     if (connection !== 'close') return;
+
+    this.connected = false;
+    this.clearPairingTimer();
+    const registered = socket.authState.creds.registered;
+    const pairingPending = this.pairingRequested;
+    this.pairingRequested = false;
+    this.qrShown = false;
     if (this.stopping) return;
 
     const statusCode = (lastDisconnect?.error as Boom | undefined)?.output?.statusCode;
+
+    // WhatsApp redémarre la session dès que le code saisi est accepté.
+    if (statusCode === DisconnectReason.restartRequired) {
+      this.logger.info('WhatsApp restarts the session with the new credentials');
+      this.scheduleReconnect(1_000);
+      return;
+    }
+
+    // Code demandé puis connexion refusée (401/428) : Baileys a rempli
+    // `creds.me` sans que l'appareil soit lié, et WhatsApp rejette ce
+    // demi-appairage à chaque tentative. REN supprime la session à la main ;
+    // ici c'est fait automatiquement, puis un code neuf est demandé.
+    const halfPaired =
+      !registered &&
+      pairingPending &&
+      this.usesPairingCode &&
+      (statusCode === DisconnectReason.loggedOut ||
+        statusCode === DisconnectReason.connectionClosed);
+
+    if (halfPaired) {
+      if (this.pairingResets >= 2) {
+        this.pairingDisabled = true;
+        this.logger.warn('Pairing code refused repeatedly: falling back to the QR code');
+      } else {
+        this.pairingResets += 1;
+        this.logger.warn(
+          { statusCode, reset: this.pairingResets },
+          'WhatsApp rejected the half-paired session: clearing it for a fresh code',
+        );
+      }
+      await this.resetSession();
+      this.scheduleReconnect(3_000);
+      return;
+    }
+
     if (statusCode === DisconnectReason.loggedOut) {
       this.running = false;
       this.logger.error(
@@ -314,10 +358,11 @@ export class Bot {
     this.scheduleReconnect();
   }
 
-  private scheduleReconnect(): void {
+  private scheduleReconnect(fixedDelayMs?: number): void {
     if (!this.running || this.stopping) return;
     this.reconnectAttempts += 1;
-    const delay = Math.min(30_000, 1_000 * 2 ** Math.min(this.reconnectAttempts, 5));
+    const delay =
+      fixedDelayMs ?? Math.min(30_000, 1_000 * 2 ** Math.min(this.reconnectAttempts, 5));
     this.logger.warn({ attempt: this.reconnectAttempts, delayMs: delay }, 'Reconnect scheduled');
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.reconnectTimer = setTimeout(() => {
@@ -331,7 +376,11 @@ export class Bot {
 
   /** Vrai quand la connexion doit passer par un code d'appairage. */
   private get usesPairingCode(): boolean {
-    return this.config.pairingMode !== 'qr' && Boolean(this.config.pairingNumber);
+    return (
+      !this.pairingDisabled &&
+      this.config.pairingMode !== 'qr' &&
+      Boolean(this.config.pairingNumber)
+    );
   }
 
   /**
@@ -342,7 +391,10 @@ export class Bot {
     if (socket.authState.creds.registered) return;
 
     if (this.usesPairingCode && !this.pairingFailed) {
-      await this.requestPairingCode(socket);
+      // Le QR n'est ici qu'un signe de vie : la demande part au timer de 4 s.
+      if (!this.pairingRequested) {
+        this.logger.debug('QR event ignored: the pairing code request is pending');
+      }
       return;
     }
 
@@ -360,41 +412,40 @@ export class Bot {
    */
   private async requestPairingCode(socket: WASocket): Promise<void> {
     const number = this.config.pairingNumber;
-    if (!number || this.pairingRequested) return;
+    if (!number || this.pairingRequested || socket !== this.socket) return;
     if (socket.authState.creds.registered) return;
     this.pairingRequested = true;
 
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
-      try {
-        await this.waitForOpenSocket(socket, 15_000);
-        this.logger.info({ number, attempt }, 'Requesting a pairing code from WhatsApp');
-        const code = await socket.requestPairingCode(number);
-        const grouped = code.match(/.{1,4}/g)?.join('-') ?? code;
-        this.logger.info('Pairing code generated');
-        console.log(
-          `\n📲 Pairing code for +${number}: ${grouped} (raw: ${code})\n` +
-            '   Phone: WhatsApp > Linked devices > Link with phone number > type the code.\n' +
-            '   No notification? Open Linked devices manually; the code expires quickly.\n',
-        );
-        return;
-      } catch (error) {
-        this.logger.error({ error, attempt }, 'Pairing code request failed');
-        if (attempt < 3) await sleep(4_000);
-      }
+    try {
+      this.logger.info({ number }, 'Requesting a pairing code from WhatsApp');
+      const code = await socket.requestPairingCode(number);
+      const grouped = code.match(/.{1,4}/g)?.join('-') ?? code;
+      this.logger.info('Pairing code generated');
+      console.log(
+        `\n📲 Pairing code for +${number}: ${grouped} (raw: ${code})\n` +
+          '   Phone: WhatsApp > Linked devices > Link with phone number > type the code.\n' +
+          '   No notification? Open Linked devices manually; the code expires quickly.\n',
+      );
+    } catch (error) {
+      this.pairingFailed = true;
+      this.logger.error({ error }, 'Pairing code request failed: the QR code will be printed');
     }
-
-    this.pairingRequested = false;
-    this.pairingFailed = true;
-    this.logger.warn('No pairing code available: the QR code will be printed instead.');
   }
 
-  /** `requestPairingCode` échoue si le socket n'est pas encore ouvert. */
-  private async waitForOpenSocket(socket: WASocket, timeoutMs: number): Promise<void> {
-    const deadline = Date.now() + timeoutMs;
-    while (!socket.ws.isOpen) {
-      if (this.stopping) throw new Error('Bot is stopping');
-      if (Date.now() > deadline) throw new Error('Socket did not open in time');
-      await sleep(250);
+  private clearPairingTimer(): void {
+    if (this.pairingTimer) clearTimeout(this.pairingTimer);
+    this.pairingTimer = undefined;
+  }
+
+  /** Supprime un demi-appairage (`creds.me` rempli, appareil non lié). */
+  private async resetSession(): Promise<void> {
+    this.pairingRequested = false;
+    this.qrShown = false;
+    try {
+      await rm(this.config.sessionDir, { recursive: true, force: true });
+      await mkdir(this.config.sessionDir, { recursive: true });
+    } catch (error) {
+      this.logger.warn({ error }, 'Could not clear the session folder');
     }
   }
 
